@@ -33,5 +33,6 @@ jobs:
           rm -rf external_repo
           git config --global user.name "AI Solution Bot"
           git config --global user.email "bot@github.com"
-          git add solutions/ .last_commit
+          [ -d "solutions" ] && git add solutions/
+          [ -f ".last_commit" ] && git add .last_commit
           git diff --quiet && git diff --staged --quiet || (git commit -m "docs: add solution for new repo update" && git push)
