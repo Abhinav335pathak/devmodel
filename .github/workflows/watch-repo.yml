@@ -1,0 +1,37 @@
+name: Watch External Repo & Solve
+
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  check-and-solve:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout my solution repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install google-genai
+
+      - name: Check external repo and generate solution
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python watch_and_solve.py
+
+      - name: Clean up and push solution
+        run: |
+          rm -rf external_repo
+          git config --global user.name "AI Solution Bot"
+          git config --global user.email "bot@github.com"
+          git add solutions/ .last_commit
+          git diff --quiet && git diff --staged --quiet || (git commit -m "docs: add solution for new repo update" && git push)
